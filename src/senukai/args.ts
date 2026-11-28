@@ -1,4 +1,4 @@
-import { ArgumentError } from '#errors'
+import { ArgumentError } from '#errors/argument-error'
 
 export const DEFAULT_PRODUCTS = 10
 export const MAX_PRODUCTS = 20

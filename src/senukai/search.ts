@@ -1,4 +1,4 @@
-import { UnreadableError } from '#errors'
+import { UnreadableError } from '#errors/unreadable-error'
 import { unescaped } from '#site/html'
 
 /** Senukai's own site. */

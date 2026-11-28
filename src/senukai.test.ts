@@ -8,14 +8,15 @@ import { SENUKAI, searchUrl } from '#senukai/search'
 import { serverFor } from '#serve'
 import { PACE_MS } from '#site/pacer'
 import { PAGE_LIMIT } from '#site/reader'
-import { Client, FakeSite, html, redirect } from '#test/fixture'
+import { Client } from '#test/client'
+import { FakeSite, html, redirect } from '#test/fake-site'
 
 /**
  * The first page of Senukai's search for "grezinys" as its server rendered it (2026-11-27), trimmed to three of its 48
  * tiles: one with a loyalty price, one whose name holds an entity and whose prices name no unit, one with the regular
  * price alone. Its script data keeps the site's own "Nerasta rezultatų" title, which every page carries.
  */
-const RESULTS = readFileSync(new URL('./test/search.html', import.meta.url), 'utf8')
+const RESULTS = readFileSync(new URL('../fixtures/search.html', import.meta.url), 'utf8')
 
 const GRID = '<div class="MuiBox-root mui-1jm5gcn" data-page="1">'
 const FIRST_TILE =
