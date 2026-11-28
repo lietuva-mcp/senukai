@@ -16,10 +16,10 @@ Zero dependencies: Node's own `fetch`, and nothing else.
 | `senukai_search` | Products on Senukai.lt: up to 20 from the first page of its search, in the site's own order, each with its id and product code, its name, the regular price (`Įprasta kaina`) as shown and as an amount, the loyalty price (`Lojalumo kaina`) where the tile shows one, the tile's key specs, and the product's page. |
 
 The regular price is what anyone pays. The loyalty price needs a Senukai loyalty account, so it is not what an
-anonymous visitor pays; it is `null` when the tile shows none. Specs are as the tile shows them, often without units.
+anonymous visitor pays; it is `—` when the tile shows none. Specs are as the tile shows them, often without units.
 
 A product's own page is not read: Senukai answers it, for this server's honest user agent, with a Cloudflare
-challenge, and this server does not work around that. A product's `url` is for a person to open. Stock, delivery and
+challenge, and this server does not work around that. A product's link is for a person to open. Stock, delivery and
 the full description are on that page, not on the search tile, so they are not answered.
 
 What it does not do: log in, fill a cart, buy, sort, or page past the first page of results.

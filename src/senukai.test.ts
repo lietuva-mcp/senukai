@@ -10,6 +10,7 @@ import { PACE_MS } from '#site/pacer'
 import { PAGE_LIMIT } from '#site/reader'
 import { Client } from '#test/client'
 import { FakeSite, html, redirect } from '#test/fake-site'
+import { tableRows, withoutDate } from '#test/markdown'
 
 /**
  * The first page of Senukai's search for "grezinys" as its server rendered it (2026-11-27), trimmed to three of its 48
@@ -68,6 +69,7 @@ const EDITED: Record<string, string> = {
   ),
   proficard: RESULTS.replace('>Lojalumo kaina<', '>Proficard kaina<'),
   tworegular: RESULTS.replace('>Lojalumo kaina<', '>Įprasta kaina<'),
+  specless: RESULTS.replaceAll('data-test="ksd-details"', 'data-test="ksd-other"'),
   unended:
     RESULTS.slice(0, RESULTS.lastIndexOf(END)) +
     RESULTS.slice(RESULTS.lastIndexOf(END) + END.length),
@@ -131,49 +133,41 @@ async function world(env: Record<string, string> = {}): Promise<World> {
   return made
 }
 
-type Product = Record<string, unknown> & { id: string }
-
-function products(answer: { json: Record<string, unknown> }): Product[] {
-  return answer.json.products as Product[]
+/** The answer's table rows, each by its column's header. */
+function products(answer: { text: string }): Record<string, string>[] {
+  const header = ['ID', 'Code', 'Name', 'Regular price', 'Loyalty price', 'Specs', 'Link']
+  return tableRows(answer.text).map((row) =>
+    Object.fromEntries(header.map((name, at) => [name, row[at] ?? ''])),
+  )
 }
 
 test('a search answers each product once, with its prices, specs and page on the site', async () => {
   const { client, site } = await world()
   const answer = await client.call('senukai_search', { query: 'twice' })
   assert.equal(answer.isError, false, answer.text)
-  const found = products(answer)
-  assert.deepEqual(
-    found.map((p) => p.id),
-    ['1723383', '1723444', '1096647'],
+  const page = `${site.origin}/p`
+  assert.equal(
+    withoutDate(answer.text),
+    [
+      '## senukai.lt: "twice", 3 of 10',
+      '',
+      '| ID | Code | Name | Regular price | Loyalty price | Specs | Link |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
+      '| 1723383 | 10xrr | Giluminio gręžinio vandens siurblys Wilo INITIAL 3, 750 W | ' +
+        '231,00 € / vnt. (231 EUR) | 205,00 € / vnt. (205 EUR) | Galia: 750; Įtampa: 230; ' +
+        'Didžiausias vandens pakėlimo aukštis: 79; Didžiausias našumas: 4200 | ' +
+        `[open](${page}/giluminio-grezinio-vandens-siurblys-wilo-initial-3-750-w/10xrr) |`,
+      '| 1723444 | 10xtg | Giluminio gręžinio vandens siurblys IBO 3" Ti 15, 370 W | ' +
+        '217,90 € (217.9 EUR) | 176,62 € (176.62 EUR) | Galia: 370; Įtampa: 230; ' +
+        'Didžiausias vandens pakėlimo aukštis: 60; Didžiausias siurbimo gylis: 25; ' +
+        `Didžiausias našumas: 3000 | [open](${page}/giluminio-grezinio-vandens-siurblys-ibo-3-ti-15-370-w/10xtg) |`,
+      '| 1096647 | ni6f | Rankenėlė Domoletti 211BL / 128, 14.5 cm, matinė chromo sp. | ' +
+        '3,09 € / vnt. (3.09 EUR) | — | Medžiaga: Metalas; Vienetai pakuotėje: 1 | ' +
+        `[open](${page}/rankenele-domoletti-211bl-128-14-5-cm-matine-chromo-sp/ni6f) |`,
+      '',
+      '_Source: senukai.lt, public pages, read DATE._',
+    ].join('\n'),
   )
-  assert.deepEqual(found[0], {
-    id: '1723383',
-    code: '10xrr',
-    name: 'Giluminio gręžinio vandens siurblys Wilo INITIAL 3, 750 W',
-    regular_price: { shown: '231,00 € / vnt.', amount: 231, currency: 'EUR' },
-    loyalty_price: { shown: '205,00 € / vnt.', amount: 205, currency: 'EUR' },
-    specs: [
-      { name: 'Galia', value: '750' },
-      { name: 'Įtampa', value: '230' },
-      { name: 'Didžiausias vandens pakėlimo aukštis', value: '79' },
-      { name: 'Didžiausias našumas', value: '4200' },
-    ],
-    url: `${site.origin}/p/giluminio-grezinio-vandens-siurblys-wilo-initial-3-750-w/10xrr`,
-  })
-  assert.equal(found[1]?.name, 'Giluminio gręžinio vandens siurblys IBO 3" Ti 15, 370 W')
-  assert.deepEqual(found[1]?.regular_price, { shown: '217,90 €', amount: 217.9, currency: 'EUR' })
-  assert.deepEqual(found[1]?.loyalty_price, { shown: '176,62 €', amount: 176.62, currency: 'EUR' })
-  assert.equal(found[2]?.code, 'ni6f')
-  assert.deepEqual(found[2]?.regular_price, {
-    shown: '3,09 € / vnt.',
-    amount: 3.09,
-    currency: 'EUR',
-  })
-  assert.equal(found[2]?.loyalty_price, null)
-  assert.deepEqual(found[2]?.specs, [
-    { name: 'Medžiaga', value: 'Metalas' },
-    { name: 'Vienetai pakuotėje', value: '1' },
-  ])
 })
 
 test("a search asks the site's own search page, for the query trimmed", async () => {
@@ -199,18 +193,44 @@ test('limit cuts the list at its first products', async () => {
     const answer = await client.call('senukai_search', { query: 'grezinys', limit })
     assert.equal(answer.isError, false, answer.text)
     assert.deepEqual(
-      products(answer).map((p) => p.id),
+      products(answer).map((p) => p.ID),
       want,
+    )
+    assert.match(
+      answer.text,
+      new RegExp(`^## senukai\\.lt: "grezinys", ${want.length} of ${limit}$`, 'm'),
     )
   }
 })
 
-test("the site's own no-results heading is an empty list, even beside products it shows instead", async () => {
+test("the site's own no-results heading is one sentence, even beside products it shows instead", async () => {
   const { client } = await world()
   for (const query of ['nieko', 'recommended']) {
     const answer = await client.call('senukai_search', { query })
     assert.equal(answer.isError, false, answer.text)
-    assert.equal(answer.text, '{"products":[]}')
+    assert.equal(
+      withoutDate(answer.text),
+      `No products for "${query}" on senukai.lt.\n\n_Source: senukai.lt, public pages, read DATE._`,
+    )
+  }
+})
+
+test('a tile without key specs reads as missing them, never as empty', async () => {
+  const { client } = await world()
+  const answer = await client.call('senukai_search', { query: 'specless' })
+  assert.equal(answer.isError, false, answer.text)
+  assert.deepEqual(
+    products(answer).map((p) => p.Specs),
+    ['—', '—', '—'],
+  )
+})
+
+test('no answer is JSON', async () => {
+  const { client } = await world()
+  for (const query of ['grezinys', 'nieko']) {
+    const answer = await client.call('senukai_search', { query })
+    assert.equal(answer.isError, false, answer.text)
+    assert.throws(() => JSON.parse(answer.text), SyntaxError, `"${query}" answered JSON`)
   }
 })
 
