@@ -1,4 +1,4 @@
-import { ConfigError } from '#errors'
+import { ConfigError } from '#errors/config-error'
 import { SENUKAI } from '#senukai/search'
 import { VERSION } from '#version'
 
