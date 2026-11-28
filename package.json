@@ -48,5 +48,16 @@
     "mcp",
     "model-context-protocol",
     "claude"
-  ]
+  ],
+  "lietuva": {
+    "domain": "senukai.lt",
+    "title": "Senukai.lt",
+    "kind": "Home and building store",
+    "summary": "Search products with regular and loyalty price and key specs.",
+    "description": "Search Senukai.lt products: regular and loyalty price, key specs, product link. Runs from your own network: Senukai.lt turns cloud addresses away.",
+    "tags": [
+      "e-commerce"
+    ],
+    "dataLicence": null
+  }
 }
