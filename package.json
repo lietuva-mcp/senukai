@@ -1,6 +1,6 @@
 {
   "name": "@lietuva-mcp/senukai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Senukai.lt for Claude and any MCP client: search the Lithuanian home, DIY and electronics retailer's products as an anonymous visitor, politely paced. Zero dependencies.",
   "type": "module",
   "imports": {
