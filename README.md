@@ -7,6 +7,8 @@ and it reads Senukai's public search the way an anonymous visitor would.
 
 Zero dependencies: Node's own `fetch`, and nothing else.
 
+**Lietuviškai:** Senukai.lt prekių paieška: įprasta kaina, kaina su lojalumo kortele, pagrindinės savybės ir nuoroda į prekę. Veikia iš tavo tinklo, nes Senukai.lt neįsileidžia debesijos adresų. Kaip įsidiegti: [lietuva.dev/lt/mcp/senukai](https://lietuva.dev/lt/mcp/senukai).
+
 ---
 
 ## What it can do

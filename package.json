@@ -1,6 +1,7 @@
 {
   "name": "@lietuva-mcp/senukai",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "mcpName": "io.github.lietuva-mcp/senukai",
   "description": "Senukai.lt for Claude and any MCP client: search the Lithuanian home, DIY and electronics retailer's products as an anonymous visitor, politely paced. Zero dependencies.",
   "type": "module",
   "imports": {
@@ -36,7 +37,7 @@
     "type": "git",
     "url": "git+https://github.com/lietuva-mcp/senukai.git"
   },
-  "homepage": "https://github.com/lietuva-mcp/senukai",
+  "homepage": "https://lietuva.dev/mcp/senukai",
   "bugs": {
     "url": "https://github.com/lietuva-mcp/senukai/issues"
   },
@@ -47,7 +48,10 @@
     "diy",
     "mcp",
     "model-context-protocol",
-    "claude"
+    "claude",
+    "mcp-server",
+    "lietuva",
+    "ai-agents"
   ],
   "lietuva": {
     "domain": "senukai.lt",
